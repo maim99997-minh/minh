@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Button;
+
+namespace moi
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+            this.Load += Form1_Load;
+            comboBox1.Items.AddRange(new string[] { "QTKD", "CNTT", "NNA" });
+
+        }
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            if (comboBox1.Items.Contains("QTKD"))
+            {
+                comboBox1.SelectedItem = "QTKD";
+            }
+
+            Nu.Checked = true;
+
+            textBox4.Text = "0";
+            textBox5.Text = "0";
+        }
+
+        private void radioButton2_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+        private void button1_Click(object sender, EventArgs e)
+        {
+           
+        }
+        private void button2_Click(object sender, EventArgs e)
+        {
+        }
+        private void TinhTongNamNu()
+        {
+            int tongNam = 0, tongNu = 0;
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.IsNewRow) continue;
+                var gt = row.Cells["GioiTinh"].Value?.ToString();
+                if (gt == "Nam") tongNam++;
+                else if (gt == "Nữ") tongNu++;
+            }
+            textBox4.Text = tongNam.ToString();
+            textBox5.Text = tongNu.ToString();
+        }
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            // 1. Kiểm tra nhập đủ thông tin
+            if (string.IsNullOrWhiteSpace(textBox1.Text) || // MSSV
+                string.IsNullOrWhiteSpace(textBox2.Text) || // Tên
+                string.IsNullOrWhiteSpace(textBox3.Text))   // Điểm TB
+            {
+                MessageBox.Show("Vui lòng nhập đầy đủ thông tin!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!double.TryParse(textBox3.Text, out double diemTB))
+            {
+                MessageBox.Show("Điểm TB không hợp lệ. Vui lòng nhập số!", "Lỗi định dạng", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            string mssv = textBox1.Text.Trim(); // Giả định textBox1 là MSSV
+            string hoTen = textBox2.Text.Trim(); // Giả định textBox2 là Họ tên
+
+            bool found = false;
+            int rowIndex = -1;
+
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.IsNewRow) continue;
+                if (row.Cells["MSSV"].Value?.ToString() == mssv)
+                {
+                    found = true;
+                    rowIndex = row.Index;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+               
+                int idx = dataGridView1.Rows.Add();
+                var row = dataGridView1.Rows[idx];
+
+                row.Cells["MSSV"].Value = mssv; // textBox1 -> MSSV
+                row.Cells["Ten"].Value = hoTen; // textBox2 -> Tên
+
+                // Đảm bảo tên cột là "Chuyennganh" (viết liền)
+                row.Cells["Chuyennganh"].Value = comboBox1.SelectedItem?.ToString();
+                row.Cells["GioiTinh"].Value = radioButton1.Checked ? "Nam" : "Nữ";
+
+                row.Cells["DiemTB"].Value = diemTB;
+
+                MessageBox.Show("Thêm mới dữ liệu thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                var row = dataGridView1.Rows[rowIndex];
+
+                row.Cells["Ten"].Value = hoTen; // Cập nhật Tên (textBox2)
+
+                row.Cells["Chuyennganh"].Value = comboBox1.SelectedItem?.ToString();
+                row.Cells["GioiTinh"].Value = radioButton1.Checked ? "Nam" : "Nữ";
+
+                row.Cells["DiemTB"].Value = diemTB;
+
+                MessageBox.Show("Cập nhật dữ liệu thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+
+            TinhTongNamNu();
+        }
+
+        private void button2_Click_1(object sender, EventArgs e)
+        {
+            string mssv = textBox1.Text.Trim();
+            int rowIndex = -1;
+
+            // Tìm MSSV trong DataGridView
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.IsNewRow) continue;
+                if (row.Cells["MSSV"].Value?.ToString() == mssv)
+                {
+                    rowIndex = row.Index;
+                    break;
+                }
+            }
+
+            if (rowIndex == -1)
+            {
+                MessageBox.Show("Không tìm thấy MSSV cần xóa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var result = MessageBox.Show("Bạn có chắc chắn muốn xóa sinh viên này?",
+                                         "Xác nhận xóa",
+                                         MessageBoxButtons.YesNo,
+                                         MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                dataGridView1.Rows.RemoveAt(rowIndex);
+                MessageBox.Show("Xóa sinh viên thành công!",
+                                "Thông báo",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                TinhTongNamNu();
+            }
+        }
+    }
+    }
+
+
